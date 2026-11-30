@@ -166,11 +166,34 @@ function Wd.MakeMeasure()
 	Wd.meas2:SetPoint("TOPLEFT", fr, "TOPLEFT", 0, 0)
 end
 
+-- GetStringHeight n'existe pas sur un client 1.12 sans extension (ClassicAPI) : on estime la hauteur a partir de la largeur
+-- de chaque ligne, mesuree sur le FontString sans largeur.
+function Wd.GuessH(fs, text)
+	local m, width = Wd.meas, fs:GetWidth()
+	if not m or not width or width <= 0 then
+		return nil
+	end
+	m:SetFont(fs.fnt, fs.size)
+	local n = 0
+	for line in string.gfind(text .. "\n", "([^\n]*)\n") do
+		m:SetText(line)
+		local rows = math.ceil((m:GetStringWidth() or 0) / width)
+		if rows < 1 then
+			rows = 1
+		end
+		n = n + rows
+	end
+	return n * (fs.size + 1)
+end
+
 -- hauteur reelle (retour a la ligne compris) de text dans la zone de fs ; nil si la mesure n'est pas fiable
 function Wd.BlockH(fs, text)
 	local m = Wd.meas2
 	if not m then
 		return nil
+	end
+	if not m.GetStringHeight then
+		return Wd.GuessH(fs, text)
 	end
 	m:SetFont(fs.fnt, fs.size)
 	m:SetWidth(fs:GetWidth())

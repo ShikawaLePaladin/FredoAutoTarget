@@ -8,7 +8,7 @@
 FredoAutoTarget = FredoAutoTarget or {}
 local FAT = FredoAutoTarget
 
-FAT.VERSION = "2.1.2"
+FAT.VERSION = "2.1.3"
 FAT.DB_VERSION = 2
 FAT.MAX_SLOTS = 24
 
